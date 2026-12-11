@@ -376,9 +376,12 @@ a:hover { text-decoration-color: var(--pink); }
   var items = Array.prototype.slice.call(list.querySelectorAll(":scope > .event"));
 
   // Drop past events, sort by date, mark other events.
+  // Calendar: from today up to 3 months ahead. Later events appear by themselves as their date gets closer.
+  var lim = new Date(); lim.setMonth(lim.getMonth() + 3); var until = iso(lim), later = null;
   items = items.filter(function (li) {
     var v = li.querySelector("time").getAttribute("datetime");
-    if (v < today) { li.remove(); return false; }
+    if (v > until && v >= today && (!later || v < later.querySelector("time").getAttribute("datetime"))) later = li.cloneNode(true);
+    if (v < today || v > until) { li.remove(); return false; }
     return true;
   }).sort(function (a, b) {
     return a.querySelector("time").getAttribute("datetime") < b.querySelector("time").getAttribute("datetime") ? -1 : 1;
@@ -394,7 +397,13 @@ a:hover { text-decoration-color: var(--pink); }
 
   // Next event in the hero.
   var next = document.getElementById("next-list");
-  if (items[0]) next.appendChild(items[0].cloneNode(true));
+  if (!items[0] && later) {
+    // nothing in the next 3 months: the hero still shows the next event further ahead
+    var lt = later.querySelector("time"), ld = parse(lt.getAttribute("datetime"));
+    lt.innerHTML = '<span class="d-wd">' + WD[ld.getDay()] + '</span><span class="d-day">' + ld.getDate() + "." + (ld.getMonth() + 1) + ".</span>";
+    if (!isDance(later)) later.classList.add("event-other");
+    next.appendChild(later);
+  } else if (items[0]) next.appendChild(items[0].cloneNode(true));
   else next.outerHTML = '<p class="cms-empty">Seuraavat tapahtumat ilmoitetaan pian.</p>';
 
   // Month headings, recomputed for the active filter.

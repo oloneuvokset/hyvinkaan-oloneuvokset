@@ -53,6 +53,8 @@
     $("#dash").innerHTML =
       '<header class="top"><img src="' + esc(LOGO) + '" alt=""><b>' + esc(TITLE) + "</b>" + '<span class="pubstat" id="pubstat"></span><span class="who">' + esc(email) + '</span>' +
       '<button type="button" id="logout">Kirjaudu ulos</button></header>' +
+      // content (events) first: adding an event is the most common task
+      '<section class="card ctop" id="content" hidden><h2>Sisältö</h2><div id="crows"></div></section>' +
       '<div class="split">' +
       '<section class="card view" aria-label="Sivun muokkaus"><div class="vbar">' +
       '<label class="vsel"><span>Sivu</span><select id="vpage"></select></label>' +
@@ -74,7 +76,6 @@
       "</div></div></section>" +
       '<div class="rest"><div id="warn"></div>' +
       '<section class="card medit"><h2>Muokkaa sivua</h2><p class="sub">Sivua muokataan sen omassa näkymässä. Kirjoitus onnistuu puhelimellakin; kuvat ja järjestys ovat helpompia tietokoneella.</p><a class="btn primary" href="' + esc(C.home) + '?edit=1">Avaa etusivu muokattavaksi</a></section>' +
-      '<section class="card" id="content" hidden><h2>Sisältö</h2><div id="crows"></div></section>' +
       '<section class="card"><h2>Kävijät</h2><div id="stats"><p class="empty">Haetaan…</p></div></section>' +
       '<section class="card"><h2>Sivut</h2><div id="pages"></div></section>' +
       '<section class="card"><h2>Julkaisut</h2><ul class="pubs" id="pubs"><li>Haetaan…</li></ul></section>' +
@@ -475,19 +476,33 @@
   }
   function renderContent() {
     var rows = [];
-    var keys = Object.keys(SHARED);
-    if (keys.length) rows.push('<div class="crow"><div><b>Yhteiset tiedot</b><span>' + esc(keys.map(function (k) { return SHARED[k].label; }).join(", ")) + "</span></div>" +
-      '<button type="button" class="vbtn" data-c="shared">Muokkaa</button></div>');
     Object.keys(COLLS).forEach(function (n) {
       var l = items(n), hid = l.filter(function (x) { return x.hidden; }).length;
+      if (COLLS[n].sort === "upcoming" && dateField(n)) {
+        // events: how many are coming, how many have been held (past ones stay stored, so they can be counted)
+        var df = dateField(n), today = isoDay(new Date()), year = today.slice(0, 4);
+        var live = l.filter(function (x) { return !x.hidden; }), coming = live.filter(function (x) { return x[df] >= today; }).sort(function (a, b) { return a[df] < b[df] ? -1 : 1; });
+        var past = live.filter(function (x) { return x[df] && x[df] < today; }), pastYear = past.filter(function (x) { return x[df].slice(0, 4) === year; }).length;
+        var next = coming[0] ? dateOf(n, coming[0]) + " · " + titleOf(n, coming[0]) : "ei tulevia";
+        rows.push('<div class="cevents"><div class="cev-head"><div><b>' + esc(COLLS[n].label) + "</b><span>Seuraava: " + esc(next) + "</span></div>" +
+          '<button type="button" class="btn cev-add" data-c="add" data-n="' + esc(n) + '">+ Lisää ' + esc(COLLS[n].item || "uusi") + "</button></div>" +
+          '<div class="cev-stats"><div><strong>' + coming.length + "</strong><span>tulossa</span></div><div><strong>" + pastYear + "</strong><span>järjestetty " + year + "</span></div><div><strong>" + past.length + "</strong><span>järjestetty yhteensä</span></div></div>" +
+          '<button type="button" class="vbtn" data-c="coll" data-n="' + esc(n) + '">Näytä kaikki ja muokkaa</button></div>');
+        return;
+      }
       rows.push('<div class="crow"><div><b>' + esc(COLLS[n].label) + "</b><span>" + l.length + " kpl" + (hid ? " · " + hid + " piilossa" : "") + " · " + esc(pagesText((cinfo.collections[n] || {}).pages)) + "</span></div>" +
         '<button type="button" class="vbtn" data-c="coll" data-n="' + esc(n) + '">Muokkaa</button></div>');
     });
+    // shared details (site colours) after the lists: events are edited far more often
+    var keys = Object.keys(SHARED);
+    if (keys.length) rows.push('<div class="crow"><div><b>Yhteiset tiedot</b><span>' + esc(keys.map(function (k) { return SHARED[k].label; }).join(", ")) + "</span></div>" +
+      '<button type="button" class="vbtn" data-c="shared">Muokkaa</button></div>');
     $("#crows").innerHTML = rows.join("");
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#crows [data-c]"); if (!b) return;
-    if (b.getAttribute("data-c") === "shared") sharedForm(); else collList(b.getAttribute("data-n"));
+    var c = b.getAttribute("data-c");
+    if (c === "shared") sharedForm(); else if (c === "add") itemForm(b.getAttribute("data-n"), null); else collList(b.getAttribute("data-n"));
   });
   // the editor asks for a form when a shared detail or list item is clicked on the page
   function openContent(o) {
@@ -510,6 +525,10 @@
     // a colour input always has a value, so data-set says whether one was chosen
     if (t === "color") return lab + '<div class="ccolor"><input id="' + id + '" name="' + key + '" type="color" value="' + esc(v || "#888888") + '" data-set="' + (v ? "1" : "") + '"><span>' + esc(v || "Ei väriä") + "</span>" +
       (f.required ? "" : '<button type="button" data-cclear' + (v ? "" : " hidden") + ">Poista väri</button>") + "</div>";
+    // choice: one of f.options as big buttons (a card to fill, no typing)
+    if (t === "choice") return lab + '<div class="cchoice" role="radiogroup">' + (f.options || []).map(function (o, i) {
+      return '<label><input type="radio" name="' + key + '" value="' + esc(o) + '"' + ((v || f.options[0]) === o ? " checked" : "") + (i ? "" : ' id="' + id + '"') + "><span>" + esc(o) + "</span></label>";
+    }).join("") + "</div>";
     var type = { date: "date", email: "email", phone: "tel", link: "text" }[t] || "text";
     var hint = t === "link" ? '<p class="kcms-hint">Esimerkiksi https://… , /sivu tai mailto:…</p>' : "";
     return lab + '<input id="' + id + '" name="' + key + '" type="' + type + '" value="' + esc(v || "") + '"' + req + ">" + hint;
@@ -556,6 +575,7 @@
         if (k in pending) { if (!pending[k]) out[k] = null; else { uploads.push({ data: pending[k].data }); out[k] = { src: "upload:" + (uploads.length - 1), alt: alt }; } }
         else { var cur = m.querySelector('[data-img="' + k + '"] img').getAttribute("src"); out[k] = cur ? { src: cur, alt: alt } : null; }
       } else if (f.type === "color") out[k] = el.getAttribute("data-set") ? el.value : null;
+      else if (f.type === "choice") { var ch = m.querySelector('[name="' + k + '"]:checked'); out[k] = ch ? ch.value : null; }
       else out[k] = el.value.trim() || null;
     });
     return out;
@@ -602,14 +622,18 @@
     var c = COLLS[name], l = items(name), up = c.sort === "upcoming", manual = c.sort !== "date" && !up, df = dateField(name), today = isoDay(new Date());
     var shown = c.sort === "date" ? l.slice().sort(function (a, b) { return String(b[df] || "").localeCompare(String(a[df] || "")); })
       : up ? l.slice().sort(function (a, b) { var pa = (a[df] || "9") < today, pb = (b[df] || "9") < today; return pa !== pb ? (pa ? 1 : -1) : pa ? String(b[df] || "").localeCompare(String(a[df] || "")) : String(a[df] || "9").localeCompare(String(b[df] || "9")); }) : l;
+    var pastN = up ? shown.filter(function (x) { return x[df] && x[df] < today; }).length : 0;
+    if (up && !listModal.showPast) shown = shown.filter(function (x) { return !(x[df] && x[df] < today); });
     listModal.querySelector(".clist").innerHTML = (shown.length ? shown.map(function (it, i) {
       return '<div class="citem' + (it.hidden ? " off" : "") + '" data-id="' + esc(it.id) + '"><div class="ct"><b>' + esc(titleOf(name, it)) + "</b><span>" +
         esc([dateOf(name, it), up && it[df] && it[df] < today ? "mennyt, ei näy sivulla" : "", it.hidden ? "piilossa" : ""].filter(Boolean).join(" · ")) + '</span></div><div class="cb">' +
         (manual ? '<button type="button" data-do="up" title="Siirrä ylös"' + (i ? "" : " disabled") + '>↑</button><button type="button" data-do="down" title="Siirrä alas"' + (i < shown.length - 1 ? "" : " disabled") + ">↓</button>" : "") +
         '<button type="button" data-do="edit">Muokkaa</button>' + (up ? '<button type="button" data-do="copy" title="Uusi samoilla tiedoilla viikkoa myöhemmin">Kopioi</button>' : "") + '<button type="button" data-do="hide">' + (it.hidden ? "Näytä" : "Piilota") + '</button><button type="button" data-do="del" class="r-danger">Poista</button></div></div>';
-    }).join("") : '<p class="empty">Listalla ei ole vielä kohteita.</p>') +
+    }).join("") : '<p class="empty">' + (up ? "Ei tulevia. Lisää uusi alta." : "Listalla ei ole vielä kohteita.") + "</p>") +
+      (pastN ? '<p class="cpast"><button type="button" data-past>' + (listModal.showPast ? "Piilota menneet" : "Näytä menneet (" + pastN + ")") + "</button></p>" : "") +
       '<p class="kcms-hint">' + esc(pagesText((cinfo.collections[name] || {}).pages)) + (c.sort === "date" ? ". Uusin ensin päivämäärän mukaan." : up ? ". Lähin ensin. Menneet poistuvat sivulta itsestään." : "") + " Jokainen muutos julkaistaan heti.</p>";
     listModal.querySelector(".clist").onclick = function (e) {
+      if (e.target.closest("[data-past]")) { listModal.showPast = !listModal.showPast; drawList(name); return; }
       var b = e.target.closest("[data-do]"); if (!b || cbusy) return;
       var id = b.closest("[data-id]").getAttribute("data-id"), it = items(name).filter(function (x) { return x.id === id; })[0], what = b.getAttribute("data-do");
       if (what === "edit") itemForm(name, it);
@@ -634,7 +658,10 @@
     if (isNew) {
       it = { id: Math.random().toString(36).slice(2, 10) };
       Object.keys(c.fields).forEach(function (k) { if (c.fields[k].default !== undefined) it[k] = c.fields[k].default; });
-      if (df) it[df] = isoDay(new Date());
+      if (df) {
+        var t0 = isoDay(new Date()), last = items(name).map(function (x) { return x[df] || ""; }).filter(function (d) { return d >= t0; }).sort().pop();
+        it[df] = up && last ? addDays(last, 7) : t0;
+      }
       if (from) Object.keys(from).forEach(function (k) { it[k] = from[k]; });
     }
     var repeat = isNew && up && df ? '<div class="cfield"><label for="cf__repeat">Toista viikoittain <span class="opt">valinnainen</span></label>' +

@@ -78,7 +78,7 @@ async function run(req, res) {
   const labels = new Set();
   for (const op of ops) {
     if (op.shared !== undefined) {
-      const f = config.shared[op.shared], v = cleanField(f.type, op.value, media);
+      const f = config.shared[op.shared], v = cleanField(f.type, op.value, media, f);
       if (v === undefined) return bad(res, `${f.label}: arvo ei kelpaa.`);
       data.shared[op.shared] = v === null ? "" : v;
       labels.add(f.label);

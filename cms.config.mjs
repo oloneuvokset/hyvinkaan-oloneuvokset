@@ -41,7 +41,7 @@ export default {
   },
   // Yhteiset tiedot: muokataan kerran paneelin Sisältö-osiossa, päivittyvät kaikille sivuille.
   // HTML:ssä: <a data-shared="puhelin" href="tel:…">040 …</a>, <div data-shared="aukiolo">…</div>
-  // Tyypit: text, textarea, phone, email, link, date, image, color (taustaväri). Monta kenttää yhdessä elementissä: data-field="tunnus vari". Kieliversioille omat avaimet (aukiolo, aukiolo_en).
+  // Tyypit: text, textarea, phone, email, link, date, image, color (taustaväri), choice (valinta napeilla, options: [...]). Monta kenttää yhdessä elementissä: data-field="tunnus vari". Kieliversioille omat avaimet (aukiolo, aukiolo_en).
   shared: {
     // Sivuston värit: cssVar vaihtaa sivun värimuuttujan kaikilla sivuilla. "Ei väriä" = alkuperäinen väri.
     vari_tausta: { label: "Väri: sivun tausta", type: "color", cssVar: "--cream" },
@@ -66,9 +66,9 @@ export default {
     tapahtumat: {
       label: "Tapahtumakalenteri", item: "tapahtuma", sort: "upcoming",
       fields: {
-        pvm: { label: "Päivämäärä", type: "date", required: true },
-        esiintyja: { label: "Esiintyjä tai tapahtuman nimi", type: "text" },
-        tyyppi: { label: "Tyyppi (Kristallitanssit / Muu tapahtuma)", type: "text", required: true, default: "Kristallitanssit" },
+        pvm: { label: "Päivä", type: "date", required: true },
+        tyyppi: { label: "Mikä tapahtuma?", type: "choice", options: ["Kristallitanssit", "Muu tapahtuma"], required: true, default: "Kristallitanssit" },
+        esiintyja: { label: "Esiintyjä (tai muun tapahtuman nimi)", type: "text" },
         aika: { label: "Kellonaika", type: "text", default: "klo 12–15" },
         hinta: { label: "Lippu", type: "text", default: "15 €" },
         paikka: { label: "Paikka", type: "text", default: "Hyvinkään Järjestötalo" },

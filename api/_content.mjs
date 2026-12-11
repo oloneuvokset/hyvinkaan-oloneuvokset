@@ -10,9 +10,10 @@ const multiline = (v, max) => String(v ?? "").replace(/<[^>]*>/g, "").replace(/\
 const imagePath = (v) => typeof v === "string" && v.length < 500 && !v.includes("..") && (/^\/?[a-z0-9][a-z0-9/_.-]*$/i.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v));
 
 // One field value: the cleaned value, null for empty, or undefined when it is not valid.
-export function cleanField(type, v, media) {
+export function cleanField(type, v, media, f) {
   if (v === null || v === undefined || v === "") return null;
   switch (type) {
+    case "choice": { const s = plainText(v, 300); return !f?.options || f.options.includes(s) ? s : undefined; }
     case "textarea": return multiline(v, 5000) || null;
     case "phone": { const s = plainText(v, 40); return /^[+0-9][0-9 ()\-–]{2,39}$/.test(s) ? s : undefined; }
     case "email": { const s = plainText(v, 120); return /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(s) ? s : undefined; }
@@ -37,7 +38,7 @@ export function cleanItem(name, x, media) {
   const item = { id: x.id };
   if (x.hidden) item.hidden = true;
   for (const [key, f] of Object.entries(c.fields || {})) {
-    const v = cleanField(f.type, x[key], media);
+    const v = cleanField(f.type, x[key], media, f);
     if (v === undefined) return { error: `${f.label}: arvo ei kelpaa.` };
     if (v === null) { if (f.required) return { error: `${f.label} puuttuu.` }; continue; }
     item[key] = v;

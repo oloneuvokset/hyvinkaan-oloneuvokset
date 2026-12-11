@@ -33,6 +33,12 @@ Kirjaudu sähköpostilla ja salasanalla. Istunto on voimassa 8 tuntia.
   sekä listoja (esim. uutiset). Muutos päivittyy kaikille sivuille, joilla tieto on.
 - **Muokkaa** avaa lomakkeen. Listoissa: **+ Lisää**, **Muokkaa**, **Piilota / Näytä**, **Poista** ja
   tarvittaessa **↑ / ↓** järjestykselle. Päivämäärän mukaan järjestetyissä listoissa uusin on ensin.
+- **Uusi tapahtuma:** paneelin ylimpänä on **+ Lisää tapahtuma**. Päivä ehdottaa valmiiksi viikkoa viimeisimmän
+  tulevan tapahtuman jälkeen, tyyppi valitaan napilla ja kellonaika, lippu ja paikka ovat valmiina. Täytä yleensä vain
+  esiintyjä ja paina **Tallenna ja julkaise**. Seuraava tapahtuma nousee etusivun yläosaan itsestään, ja kalenteri
+  näyttää tapahtumat 3 kuukautta eteenpäin. Kauempana olevat tulevat näkyviin itsestään ajan kuluessa.
+- **Tilastot:** tapahtumakortissa näkyy, montako tapahtumaa on tulossa ja montako on järjestetty tänä vuonna ja
+  yhteensä. Älä siksi poista menneitä tapahtumia: ne katoavat sivulta itsestään, mutta pysyvät tilastoissa.
 - **Tapahtumakalenteri** (esim. tanssit): lähin tapahtuma on ensin, ja mennyt tapahtuma poistuu sivulta itsestään
   seuraavana päivänä. Paneelissa menneet näkyvät listan lopussa merkinnällä "mennyt". Uutta lisätessä
   **Toista viikoittain** lisää samat tiedot usealle viikolle kerralla (esim. 10 = kymmenen torstaita).

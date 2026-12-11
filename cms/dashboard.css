@@ -228,3 +228,24 @@ details.more[open] summary::after{content:" –"}
 .kcms-card .ccolor input{width:48px;height:36px;padding:2px;border-radius:6px;cursor:pointer}
 .ccolor span{font-size:13px;color:var(--mute);font-family:ui-monospace,monospace}
 .kcms-card .ccolor button{margin-left:auto;height:32px;padding:0 10px;border:1px solid var(--line-2);background:#fff;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer}
+
+/* events card on the dashboard and the choice buttons in forms */
+.cevents{padding:12px 0;border-top:1px solid var(--line)}.cevents:first-child{border-top:0}
+.cev-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.cev-head b{display:block;font-size:15px;font-weight:600}.cev-head span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.btn.cev-add{height:46px;padding:0 20px;font-size:16px;font-weight:600;background:var(--accent);color:var(--cms-on-accent);border-color:var(--accent)}
+.btn.cev-add:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.cev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.cev-stats div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cev-stats strong{display:block;font-size:22px;font-weight:700;line-height:1.1}.cev-stats span{font-size:12.5px;color:var(--mute)}
+.cevents .vbtn{width:auto;height:auto;padding:0;border:0;background:none;color:var(--accent-dark);font-size:14px}
+.cevents .vbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.cchoice{display:flex;gap:8px;flex-wrap:wrap}
+.cchoice label{display:block!important;margin:0!important;cursor:pointer}
+.cchoice input{position:absolute;opacity:0;width:1px;height:1px}
+.cchoice span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:8px;font-weight:500;background:#fff}
+.cchoice input:checked+span{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.cchoice input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.cpast{margin:10px 0 0}.cpast button{height:auto!important;padding:0!important;border:0!important;background:none!important;color:var(--accent-dark)!important;font-size:13.5px!important;font-weight:500;cursor:pointer}
+@media(max-width:560px){.cev-add{width:100%}}
+.card.ctop{margin:16px auto 0;max-width:var(--ctop-max,none)}
