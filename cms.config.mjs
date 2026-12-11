@@ -78,7 +78,7 @@ export default {
   },
   // cms/setup.sh käyttää näitä
   deploy: {
-    repo: "",     // GitHub-repo, johon julkaisut tallennetaan
+    repo: "oloneuvokset/hyvinkaan-oloneuvokset",     // GitHub-repo, johon julkaisut tallennetaan
     branch: "main",
     vercelScope: "",           // Vercel-tiimi (tyhjä = oma tili)
   },
