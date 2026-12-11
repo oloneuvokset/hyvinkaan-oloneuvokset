@@ -1,0 +1,7 @@
+node_modules
+dist/
+.vercel
+.claude
+sopimus/
+demo/
+.DS_Store

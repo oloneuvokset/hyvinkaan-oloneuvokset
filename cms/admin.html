@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{NAME}} ylläpito</title>
+<link rel="icon" href="{{LOGO}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/cms/admin.css?v={{VERSION}}">
+<link rel="stylesheet" href="/cms/dashboard.css?v={{VERSION}}">
+</head>
+<body>
+<main id="login" class="login" hidden>
+  <section class="lform">
+    <div>
+      <img src="{{LOGO}}" alt="">
+      <span class="eyebrow">{{NAME}} · ylläpito</span>
+      <h1>Kirjaudu sisään</h1>
+      <form id="f" novalidate>
+        <label for="email">Sähköposti</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Salasana</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div class="err" id="err" role="alert"></div>
+        <button type="submit">Kirjaudu</button>
+      </form>
+      <p class="note">Unohtuiko salasana? Pyydä uusi sivuston tekijältä.</p>
+    </div>
+  </section>
+  <aside class="lside" aria-hidden="true">
+    <b>Muokkaa sivua paikan päällä. Julkaise, kun olet valmis.</b>
+    <span>Jokainen julkaisu jää historiaan ja on peruttavissa.</span>
+  </aside>
+</main>
+<div id="dash" class="dash" hidden></div>
+<script src="/cms/dashboard.js?v={{VERSION}}"></script>
+</body>
+</html>
