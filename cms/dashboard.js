@@ -51,7 +51,7 @@
   // ---------- layout ----------
   function frame(email) {
     $("#dash").innerHTML =
-      '<header class="top"><img src="' + esc(LOGO) + '" alt=""><b>' + esc(TITLE) + "</b>" + '<span class="pubstat" id="pubstat"></span><span class="who">' + esc(email) + '</span>' +
+      '<header class="top"><img src="' + esc(LOGO) + '" alt=""><b>' + esc(TITLE) + "</b>" + '<button type="button" id="topadd" class="topadd" hidden>+ Lisää tapahtuma</button><span class="pubstat" id="pubstat"></span><span class="who">' + esc(email) + '</span>' +
       '<button type="button" id="logout">Kirjaudu ulos</button></header>' +
       // content (events) first: adding an event is the most common task
       '<section class="card ctop" id="content" hidden><h2>Sisältö</h2><div id="crows"></div></section>' +
@@ -495,9 +495,12 @@
     });
     // shared details (site colours) after the lists: events are edited far more often
     var keys = Object.keys(SHARED);
-    if (keys.length) rows.push('<div class="crow"><div><b>Yhteiset tiedot</b><span>' + esc(keys.map(function (k) { return SHARED[k].label; }).join(", ")) + "</span></div>" +
+    if (keys.length) rows.push('<div class="crow"><div><b>' + sharedTitle() + "</b><span>" + esc(onlyColours() ? "Taustat, tekstit ja korostukset koko sivustolla" : keys.map(function (k) { return SHARED[k].label; }).join(", ")) + "</span></div>" +
       '<button type="button" class="vbtn" data-c="shared">Muokkaa</button></div>');
     $("#crows").innerHTML = rows.join("");
+    // the green add button in the header: always one click away
+    var evs = Object.keys(COLLS).filter(function (n) { return COLLS[n].sort === "upcoming"; })[0], ta = $("#topadd");
+    if (ta && evs) { ta.hidden = false; ta.textContent = "+ Lisää " + (COLLS[evs].item || "uusi"); ta.onclick = function () { itemForm(evs, null); }; }
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#crows [data-c]"); if (!b) return;
@@ -592,9 +595,11 @@
   }
 
   // ---- shared details ----
+  function onlyColours() { var k = Object.keys(SHARED); return k.length && k.every(function (x) { return SHARED[x].type === "color"; }); }
+  function sharedTitle() { return onlyColours() ? "Sivuston värit" : "Yhteiset tiedot"; }
   function sharedForm(focus) {
     var pending = {};
-    var m = formModal("Yhteiset tiedot", '<p class="kcms-hint">Muutos näkyy kaikilla sivuilla, joilla tieto on.</p>' + Object.keys(SHARED).map(function (k) {
+    var m = formModal(sharedTitle(), '<p class="kcms-hint">' + (onlyColours() ? "Muutos näkyy koko sivustolla. Poista väri palauttaa alkuperäisen." : "Muutos näkyy kaikilla sivuilla, joilla tieto on.") + "</p>" + Object.keys(SHARED).map(function (k) {
       return '<div class="cfield">' + fieldHtml(k, SHARED[k], sharedVal(k)) + '<p class="kcms-hint">' + esc(pagesText((cinfo.shared[k] || {}).pages)) + "</p></div>";
     }).join(""), "Tallenna ja julkaise", function (m) {
       var uploads = [], vals = readForm(m, SHARED, pending, uploads), ops = [];

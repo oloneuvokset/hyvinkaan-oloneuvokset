@@ -233,8 +233,6 @@ details.more[open] summary::after{content:" –"}
 .cevents{padding:12px 0;border-top:1px solid var(--line)}.cevents:first-child{border-top:0}
 .cev-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .cev-head b{display:block;font-size:15px;font-weight:600}.cev-head span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
-.btn.cev-add{height:46px;padding:0 20px;font-size:16px;font-weight:600;background:var(--accent);color:var(--cms-on-accent);border-color:var(--accent)}
-.btn.cev-add:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
 .cev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
 .cev-stats div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .cev-stats strong{display:block;font-size:22px;font-weight:700;line-height:1.1}.cev-stats span{font-size:12.5px;color:var(--mute)}
@@ -249,3 +247,25 @@ details.more[open] summary::after{content:" –"}
 .cpast{margin:10px 0 0}.cpast button{height:auto!important;padding:0!important;border:0!important;background:none!important;color:var(--accent-dark)!important;font-size:13.5px!important;font-weight:500;cursor:pointer}
 @media(max-width:560px){.cev-add{width:100%}}
 .card.ctop{margin:16px auto 0;max-width:var(--ctop-max,none)}
+
+/* readability for an older audience: bigger type, darker secondary text, green add buttons (the site's own green) */
+:root{--mute:color-mix(in srgb,var(--cms-ink) 74%,#fff);--add:#bfcf5c;--add-dark:#a9ba45;--add-ink:#2b231b}
+body{font-size:17px}
+.card>h2,.eyebrow{font-size:13px;color:var(--ink-2)}
+.top{height:68px}.top b{font-size:19px}.top img{width:34px;height:34px}
+.top .who,.top button{font-size:15px}
+.top .topadd,.btn.cev-add{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--add);color:var(--add-ink);font:700 17px/1 var(--body);cursor:pointer;white-space:nowrap;text-decoration:none}
+.top .topadd{margin-left:16px}
+.top .topadd:hover,.btn.cev-add:hover{background:var(--add-dark);text-decoration:none}
+.crow b,.cev-head b{font-size:18px}.crow span,.cev-head span{font-size:15.5px;color:var(--ink-2)}
+.crow .vbtn,.cevents .vbtn{font-size:16px;font-weight:600}
+.cev-stats strong{font-size:28px}.cev-stats span{font-size:14.5px;color:var(--ink-2)}
+.empty,.card .sub{font-size:16px}
+.kcms-card label{font-size:16px}
+.kcms-card input,.kcms-card textarea{height:50px;font-size:17px}
+.kcms-card textarea{height:auto}
+.kcms-hint,.cform .opt{font-size:14px}
+.cchoice span{min-height:50px;font-size:17px;padding:0 20px}
+.citem .ct b{font-size:17px}.citem .ct span{font-size:15px;color:var(--ink-2)}
+.kcms-card .citem .cb button{font-size:15.5px}
+@media(max-width:560px){.top .topadd{margin-left:auto;height:40px;padding:0 14px;font-size:15px}.top button#logout{margin-left:10px}}
