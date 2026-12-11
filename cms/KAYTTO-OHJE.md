@@ -37,6 +37,9 @@ Kirjaudu sähköpostilla ja salasanalla. Istunto on voimassa 8 tuntia.
   seuraavana päivänä. Paneelissa menneet näkyvät listan lopussa merkinnällä "mennyt". Uutta lisätessä
   **Toista viikoittain** lisää samat tiedot usealle viikolle kerralla (esim. 10 = kymmenen torstaita).
   **Kopioi** avaa uuden lomakkeen samoilla tiedoilla viikkoa myöhemmäksi.
+- **Sivuston värit** löytyvät kohdasta **Yhteiset tiedot → Muokkaa** (esim. "Väri: korostus"). Valitse uusi väri
+  ja paina **Tallenna ja julkaise**. **Poista väri** palauttaa alkuperäisen värin. Tarkista muutoksen jälkeen,
+  että teksti erottuu edelleen hyvin taustasta.
 - Sivulla muokkaustilassa nämä kohdat on merkitty katkoviivalla: klikkaus avaa suoraan oikean lomakkeen.
 - **Tallenna ja julkaise** julkaisee muutoksen heti (näkyy sivulla noin minuutissa). Kuvat pienennetään
   automaattisesti. Jokainen muutos näkyy julkaisuhistoriassa ja on peruttavissa.
