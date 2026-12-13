@@ -62,9 +62,10 @@ export default {
   // sort: "date" = uusin ensin, "manual" = järjestys paneelista. data-limit näyttää vain n ensimmäistä.
   collections: {
     // Kristallitanssit ja muut tapahtumat samassa kalenterissa. Sivu erottelee ne tyyppi-kentän mukaan:
-    // "Kristallitanssit" = tanssit, mikä tahansa muu teksti (esim. "Muu tapahtuma") = muut tapahtumat.
+    // "Kristallitanssit" = tanssit, "Muu tapahtuma" = muut tapahtumat. Paneelissa isot valintanapit (type "choice").
     tapahtumat: {
       label: "Tapahtumakalenteri", item: "tapahtuma", sort: "upcoming",
+      showMonths: 3, // sivun kalenteri näyttää näin monta kuukautta eteenpäin (index.html:n skripti); paneeli kertoo sen
       fields: {
         pvm: { label: "Päivä", type: "date", required: true },
         tyyppi: { label: "Mikä tapahtuma?", type: "choice", options: ["Kristallitanssit", "Muu tapahtuma"], required: true, default: "Kristallitanssit" },

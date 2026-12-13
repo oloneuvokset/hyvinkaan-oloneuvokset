@@ -450,8 +450,13 @@
     $("#content").hidden = false;
     Promise.all([
       fetch("/cms/content.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch("/api/content", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch("/api/content", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     ]).then(function (r) {
+      if (!r[1]) {
+        $("#crows").innerHTML = '<p class="empty">Sisältöä ei saatu haettua juuri nyt. Päivitä sivu hetken päästä.</p>';
+        var ta = $("#topadd"); if (ta) ta.hidden = true;
+        return;
+      }
       cinfo = { shared: (r[0] && r[0].shared) || {}, collections: (r[0] && r[0].collections) || {} };
       cdata = (r[1] && r[1].data) || {}; cbase = (r[1] && r[1].base) || null;
       renderContent();
@@ -468,8 +473,14 @@
   }
   function dateOf(name, it) {
     var f = Object.keys(COLLS[name].fields || {}).filter(function (k) { return COLLS[name].fields[k].type === "date"; })[0];
-    return f && it[f] ? new Date(it[f] + "T12:00:00").toLocaleDateString("fi-FI") : "";
+    return f && it[f] ? new Date(it[f] + "T12:00:00").toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }) : "";
   }
+  // a choice field that is not on its first (default) option is worth showing in the list: "Muu tapahtuma"
+  function choiceNote(name, it) {
+    var fs = COLLS[name].fields || {};
+    return Object.keys(fs).filter(function (k) { return fs[k].type === "choice" && it[k] && fs[k].options && it[k] !== fs[k].options[0]; }).map(function (k) { return it[k]; }).join(" · ");
+  }
+  function addMonths(iso, n) { var d = new Date(iso + "T12:00:00"); d.setMonth(d.getMonth() + n); return isoDay(d); }
   function pagesText(p) {
     var names = (p || []).map(function (u) { var x = pages.filter(function (y) { return y.url === u; })[0]; return x ? niceGroup(x.group) + (x.lang ? " (" + x.lang + ")" : "") : u; });
     return names.length ? "Näkyy: " + names.join(", ") : "Ei vielä millään sivulla";
@@ -586,6 +597,7 @@
   function formModal(title, body, okText, onOk) {
     var m = modal(title, '<form class="cform" novalidate>' + body + '<p class="kcms-ask-err" role="alert" hidden></p></form>',
       '<button type="button" data-m="close">Peru</button><button type="button" class="kcms-primary" data-ok>' + esc(okText) + "</button>");
+    m.setAttribute("data-keep", ""); // a form closes only from its buttons, not from a stray tap outside
     var err = m.querySelector(".kcms-ask-err");
     m.fail = function (msg) { err.textContent = msg; err.hidden = !msg; };
     m.querySelector("[data-ok]").onclick = function () { if (!cbusy) onOk(m); };
@@ -631,18 +643,18 @@
     if (up && !listModal.showPast) shown = shown.filter(function (x) { return !(x[df] && x[df] < today); });
     listModal.querySelector(".clist").innerHTML = (shown.length ? shown.map(function (it, i) {
       return '<div class="citem' + (it.hidden ? " off" : "") + '" data-id="' + esc(it.id) + '"><div class="ct"><b>' + esc(titleOf(name, it)) + "</b><span>" +
-        esc([dateOf(name, it), up && it[df] && it[df] < today ? "mennyt, ei näy sivulla" : "", it.hidden ? "piilossa" : ""].filter(Boolean).join(" · ")) + '</span></div><div class="cb">' +
+        esc([dateOf(name, it), choiceNote(name, it), up && it[df] && it[df] < today ? "mennyt, ei näy sivulla" : "", up && c.showMonths && it[df] > addMonths(today, c.showMonths) ? "tulee sivun kalenteriin " + new Date(addMonths(it[df], -c.showMonths) + "T12:00:00").toLocaleDateString("fi-FI") : "", it.hidden ? "piilossa" : ""].filter(Boolean).join(" · ")) + '</span></div><div class="cb">' +
         (manual ? '<button type="button" data-do="up" title="Siirrä ylös"' + (i ? "" : " disabled") + '>↑</button><button type="button" data-do="down" title="Siirrä alas"' + (i < shown.length - 1 ? "" : " disabled") + ">↓</button>" : "") +
         '<button type="button" data-do="edit">Muokkaa</button>' + (up ? '<button type="button" data-do="copy" title="Uusi samoilla tiedoilla viikkoa myöhemmin">Kopioi</button>' : "") + '<button type="button" data-do="hide">' + (it.hidden ? "Näytä" : "Piilota") + '</button><button type="button" data-do="del" class="r-danger">Poista</button></div></div>';
     }).join("") : '<p class="empty">' + (up ? "Ei tulevia. Lisää uusi alta." : "Listalla ei ole vielä kohteita.") + "</p>") +
       (pastN ? '<p class="cpast"><button type="button" data-past>' + (listModal.showPast ? "Piilota menneet" : "Näytä menneet (" + pastN + ")") + "</button></p>" : "") +
-      '<p class="kcms-hint">' + esc(pagesText((cinfo.collections[name] || {}).pages)) + (c.sort === "date" ? ". Uusin ensin päivämäärän mukaan." : up ? ". Lähin ensin. Menneet poistuvat sivulta itsestään." : "") + " Jokainen muutos julkaistaan heti.</p>";
+      '<p class="kcms-hint">' + (up ? "Lähin ensin. Menneet katoavat sivulta itsestään" + (c.showMonths ? ", ja sivun kalenteri näyttää " + c.showMonths + " kuukautta eteenpäin" : "") + "." : esc(pagesText((cinfo.collections[name] || {}).pages)) + (c.sort === "date" ? ". Uusin ensin päivämäärän mukaan." : "")) + " Jokainen muutos julkaistaan sivulle noin minuutissa.</p>";
     listModal.querySelector(".clist").onclick = function (e) {
       if (e.target.closest("[data-past]")) { listModal.showPast = !listModal.showPast; drawList(name); return; }
       var b = e.target.closest("[data-do]"); if (!b || cbusy) return;
       var id = b.closest("[data-id]").getAttribute("data-id"), it = items(name).filter(function (x) { return x.id === id; })[0], what = b.getAttribute("data-do");
       if (what === "edit") itemForm(name, it);
-      if (what === "copy") { var cp = Object.assign({}, it); delete cp.id; delete cp.hidden; if (cp[df]) cp[df] = addDays(cp[df], 7); itemForm(name, null, cp); }
+      if (what === "copy") { var cp = Object.assign({}, it); delete cp.id; delete cp.hidden; if (cp[df]) { var t1 = isoDay(new Date()); do { cp[df] = addDays(cp[df], 7); } while (cp[df] < t1); } itemForm(name, null, cp); }
       if (what === "hide") saveContent({ ops: [{ collection: name, put: Object.assign({}, it, { hidden: !it.hidden }) }] }, null, it.hidden ? "Näytetään taas" : "Piilotettu");
       if (what === "del") ask("Poistetaanko " + (c.item || "kohde") + "?", "“" + titleOf(name, it) + "” poistetaan sivuilta. Poiston voi perua julkaisuhistoriasta.", "Poista").then(function (yes) {
         if (yes && !cbusy) saveContent({ ops: [{ collection: name, remove: id }] }, null, "Poistettu");
@@ -664,7 +676,8 @@
       it = { id: Math.random().toString(36).slice(2, 10) };
       Object.keys(c.fields).forEach(function (k) { if (c.fields[k].default !== undefined) it[k] = c.fields[k].default; });
       if (df) {
-        var t0 = isoDay(new Date()), last = items(name).map(function (x) { return x[df] || ""; }).filter(function (d) { return d >= t0; }).sort().pop();
+        var t0 = isoDay(new Date()), cf = Object.keys(c.fields).filter(function (k) { return c.fields[k].type === "choice" && c.fields[k].default; })[0];
+        var last = items(name).filter(function (x) { return !x.hidden && (!cf || !x[cf] || x[cf] === c.fields[cf].default); }).map(function (x) { return x[df] || ""; }).filter(function (d) { return d >= t0; }).sort().pop();
         it[df] = up && last ? addDays(last, 7) : t0;
       }
       if (from) Object.keys(from).forEach(function (k) { it[k] = from[k]; });
@@ -678,6 +691,10 @@
     "Tallenna ja julkaise", function (m) {
       var uploads = [], vals = readForm(m, c.fields, pending, uploads), miss = Object.keys(c.fields).filter(function (k) { return c.fields[k].required && !vals[k]; });
       if (miss.length) { m.fail(miss.map(function (k) { return c.fields[k].label; }).join(", ") + ": pakollinen tieto puuttuu."); return; }
+      if (up && df && vals[df] && vals[df] < isoDay(new Date()) && !m.pastOk && (isNew || vals[df] !== it[df])) {
+        m.pastOk = true; m.fail("Päivä on jo mennyt, joten tapahtuma ei näy sivulla. Tarkista päivä, tai paina Tallenna uudelleen, jos tämä on tarkoituksella.");
+        return;
+      }
       var item = Object.assign({ id: it.id }, vals), h = m.querySelector('[name="__hidden"]');
       if (h ? h.checked : it.hidden) item.hidden = true;
       Object.keys(item).forEach(function (k) { if (item[k] === null) delete item[k]; });
@@ -767,7 +784,7 @@
     m.className = "kcms-modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
     m.innerHTML = '<div class="kcms-card"><div class="kcms-head"><b>' + esc(title) + '</b><button type="button" data-m="close" aria-label="Sulje">✕</button></div>' + body +
       (actions ? '<div class="kcms-actions">' + actions + "</div>" : "") + "</div>";
-    m.addEventListener("click", function (e) { if (e.target === m || e.target.closest('[data-m="close"]')) m.remove(); });
+    m.addEventListener("click", function (e) { if ((e.target === m && !m.hasAttribute("data-keep")) || e.target.closest('[data-m="close"]')) m.remove(); });
     m.addEventListener("keydown", function (e) { if (e.key === "Escape") m.remove(); });
     document.body.appendChild(m);
     setTimeout(function () { var f = m.querySelector('[data-m="close"]'); if (f) f.focus(); }, 0);

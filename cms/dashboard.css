@@ -268,4 +268,10 @@ body{font-size:17px}
 .cchoice span{min-height:50px;font-size:17px;padding:0 20px}
 .citem .ct b{font-size:17px}.citem .ct span{font-size:15px;color:var(--ink-2)}
 .kcms-card .citem .cb button{font-size:15.5px}
-@media(max-width:560px){.top .topadd{margin-left:auto;height:40px;padding:0 14px;font-size:15px}.top button#logout{margin-left:10px}}
+/* phone: the header must fit; the events card has its own big add button */
+.top b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:700px){.top .topadd{display:none!important}.top b{font-size:16px}.top img{width:28px;height:28px}.top{gap:10px}}
+/* list: delete reads as dangerous; the list's add button is the same green as elsewhere */
+.kcms-card .citem .cb button.r-danger{color:var(--bad)}
+.kcms-card .kcms-actions [data-add]{background:var(--add);border-color:var(--add);color:var(--add-ink);font-weight:700}
+.kcms-card .kcms-actions [data-add]:hover{background:var(--add-dark);border-color:var(--add-dark)}

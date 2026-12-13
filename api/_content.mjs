@@ -32,13 +32,14 @@ export function cleanField(type, v, media, f) {
 }
 
 // One list item: { item } or { error } in Finnish for the editor.
-export function cleanItem(name, x, media) {
+export function cleanItem(name, x, media, lenient) {
   const c = config.collections[name];
   if (!x || typeof x !== "object" || !validItemId(x.id)) return { error: "Kohteen tunniste puuttuu." };
   const item = { id: x.id };
   if (x.hidden) item.hidden = true;
   for (const [key, f] of Object.entries(c.fields || {})) {
-    const v = cleanField(f.type, x[key], media, f);
+    // lenient (build): a choice value no longer in the options is kept as plain text, so renaming an option never drops events
+    const v = cleanField(f.type, x[key], media, lenient && f.type === "choice" ? { ...f, options: undefined } : f);
     if (v === undefined) return { error: `${f.label}: arvo ei kelpaa.` };
     if (v === null) { if (f.required) return { error: `${f.label} puuttuu.` }; continue; }
     item[key] = v;

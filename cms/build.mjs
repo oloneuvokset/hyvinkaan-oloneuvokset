@@ -455,7 +455,7 @@ function safeOverrides(raw, report) {
   }
   for (const [name, list] of Object.entries(obj(data.collections))) {
     if (!Object.hasOwn(config.collections, name) || !Array.isArray(list)) { drop(`collections.${name}`); continue; }
-    out.data.collections[name] = list.flatMap((x) => { const r = cleanItem(name, x, () => null); if (r.error) { drop(`${name}: ${r.error}`); return []; } return [r.item]; });
+    out.data.collections[name] = list.flatMap((x) => { const r = cleanItem(name, x, () => null, true); if (r.error) { drop(`${name}: ${r.error}`); return []; } return [r.item]; });
   }
   return out;
 }
