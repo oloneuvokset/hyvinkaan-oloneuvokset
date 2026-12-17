@@ -1,4 +1,9 @@
 {
   "version": 1,
-  "pages": {}
+  "pages": {},
+  "data": {
+    "shared": {
+      "vari_ruskea_tumma": "#e8e8e8"
+    }
+  }
 }
